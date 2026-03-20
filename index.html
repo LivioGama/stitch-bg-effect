@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Luminous ring & ambient background — POC</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans+Text:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --stitch-bg: #191a1f;
+      --stitch-fg: #ffffff;
+      --stitch-border: #404040;
+      --stitch-dot-base: #666666;
+      --stitch-dot-lit: #ffffff;
+      --stitch-grid-step: 10px;
+      --stitch-dot-size: 0.5px;
+      --stitch-glow-radius: 120px;
+      --stitch-glow-fade-ms: 800;
+      --bg-deep: var(--stitch-bg);
+      --bg-elevated: rgba(255, 255, 255, 0.045);
+      --text: var(--stitch-fg);
+      --text-muted: rgba(255, 255, 255, 0.62);
+      --ring: rgba(255, 255, 255, 0.2);
+      --ring-strong: rgba(255, 255, 255, 0.48);
+      --glow: rgba(138, 180, 255, 0.2);
+      --glow-strong: rgba(138, 180, 255, 0.32);
+      --accent: rgba(200, 215, 255, 0.09);
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      --dur: 320ms;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      -webkit-font-smoothing: antialiased;
+      background: var(--stitch-bg);
+      font-size: 13px;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      min-height: 100svh;
+      min-height: 100dvh;
+      font-family: "Google Sans Text", system-ui, sans-serif;
+      color: var(--text);
+      background: var(--stitch-bg);
+      line-height: 1.35;
+    }
+
+    .canvas {
+      position: relative;
+      min-height: 100vh;
+      background: var(--stitch-bg);
+      overflow-x: clip;
+    }
+
+    .stitch-grid {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .stitch-grid__layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background-image: radial-gradient(circle, var(--stitch-dot-base) var(--stitch-dot-size), transparent var(--stitch-dot-size));
+      background-size: var(--stitch-grid-step) var(--stitch-grid-step);
+      background-position: calc(var(--stitch-grid-step) / 2) calc(var(--stitch-grid-step) / 2);
+    }
+
+    .stitch-grid__layer--lit {
+      background-image: radial-gradient(circle, var(--stitch-dot-lit) var(--stitch-dot-size), transparent var(--stitch-dot-size));
+      mask-image: linear-gradient(transparent, transparent);
+      -webkit-mask-image: linear-gradient(transparent, transparent);
+      opacity: 0;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .stitch-grid__layer--lit {
+        opacity: 0;
+      }
+    }
+
+    main {
+      position: relative;
+      z-index: 4;
+      max-width: 52rem;
+      margin: 0 auto;
+      padding: clamp(2.5rem, 6vw, 5rem) clamp(1.25rem, 4vw, 2rem) 4rem;
+    }
+
+    .eyebrow {
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 1rem;
+    }
+
+    h1 {
+      font-family: "Google Sans Text", system-ui, sans-serif;
+      font-weight: 500;
+      font-size: clamp(1.85rem, 4.6vw, 2.5rem);
+      line-height: 1.15;
+      margin: 0 0 1.25rem;
+      letter-spacing: -0.018em;
+    }
+
+    .lead {
+      font-size: 1.077rem;
+      color: var(--text-muted);
+      max-width: 38rem;
+      margin: 0 0 2.5rem;
+    }
+
+    .block {
+      position: relative;
+      padding: 1.5rem 1.35rem;
+      border-radius: 1.25rem;
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.02));
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.08),
+        0 0 0 1px rgba(255, 255, 255, 0.06);
+      margin-bottom: 2rem;
+    }
+
+    .block::before {
+      content: "";
+      position: absolute;
+      inset: -1px;
+      border-radius: inherit;
+      pointer-events: none;
+      opacity: 0.55;
+      background: radial-gradient(
+        ellipse 80% 70% at var(--bx, 20%) var(--by, 30%),
+        var(--accent),
+        transparent 65%
+      );
+      filter: blur(20px);
+      z-index: -1;
+      transition: opacity var(--dur) var(--ease-out);
+    }
+
+    .block--hero {
+      --bx: 15%;
+      --by: 25%;
+    }
+
+    .block--secondary {
+      --bx: 75%;
+      --by: 60%;
+    }
+
+    .block:hover::before {
+      opacity: 0.85;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      margin-top: 0.5rem;
+    }
+
+    .lumin {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.45rem 1rem;
+      font-size: 0.8125rem;
+      font-weight: 500;
+      color: var(--text);
+      border: none;
+      border-radius: 9999px;
+      cursor: pointer;
+      font-family: inherit;
+      background: var(--bg-elevated);
+      isolation: isolate;
+      transition:
+        color var(--dur) var(--ease-out),
+        transform var(--dur) var(--ease-out),
+        box-shadow var(--dur) var(--ease-out);
+      box-shadow:
+        0 0 0 1px var(--ring),
+        0 0 0 0 transparent,
+        0 12px 28px rgba(0, 0, 0, 0.25),
+        inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+
+    .lumin::before {
+      content: "";
+      position: absolute;
+      inset: -8px;
+      border-radius: inherit;
+      z-index: -2;
+      opacity: 0.35;
+      background: radial-gradient(circle at 50% 40%, var(--glow-strong), transparent 62%);
+      filter: blur(14px);
+      transform: scale(0.92);
+      transition:
+        opacity var(--dur) var(--ease-out),
+        transform var(--dur) var(--ease-out);
+    }
+
+    .lumin::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      z-index: -1;
+      pointer-events: none;
+      box-shadow: inset 0 0 24px rgba(255, 255, 255, 0.04);
+      opacity: 0.7;
+      transition: opacity var(--dur) var(--ease-out);
+    }
+
+    .lumin:hover,
+    .lumin:focus-visible {
+      outline: none;
+      transform: translateY(-1px);
+      box-shadow:
+        0 0 0 1px var(--ring-strong),
+        0 0 28px var(--glow),
+        0 16px 36px rgba(0, 0, 0, 0.35),
+        inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    }
+
+    .lumin:hover::before,
+    .lumin:focus-visible::before {
+      opacity: 0.75;
+      transform: scale(1);
+    }
+
+    .lumin:hover::after,
+    .lumin:focus-visible::after {
+      opacity: 1;
+    }
+
+    .lumin:active {
+      transform: translateY(0);
+      transition-duration: 120ms;
+    }
+
+    .lumin--ghost {
+      background: rgba(255, 255, 255, 0.03);
+      box-shadow:
+        0 0 0 1px rgba(255, 255, 255, 0.12),
+        inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+
+    .lumin--ghost:hover,
+    .lumin--ghost:focus-visible {
+      box-shadow:
+        0 0 0 1px rgba(255, 255, 255, 0.35),
+        0 0 24px rgba(160, 200, 255, 0.2),
+        inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+
+  </style>
+</head>
+<body>
+  <div class="canvas" id="canvas">
+    <div class="stitch-grid" id="stitch-grid" aria-hidden="true">
+      <div class="stitch-grid__layer"></div>
+      <div class="stitch-grid__layer stitch-grid__layer--lit" id="stitch-grid-lit"></div>
+    </div>
+    <main>
+      <p class="eyebrow">Minimal IDE · POC</p>
+      <h1 id="hero-heading">Editorial surface with a soft luminous focus</h1>
+      <p class="lead">
+        Hover or keyboard-focus the chips below. The page uses layered radial washes and a movable spotlight so background glow tracks semantic zones—not random noise.
+      </p>
+      <div class="block block--hero">
+        <p style="margin: 0; color: var(--text-muted); font-size: 0.95rem;">
+          This panel uses a blurred radial wash behind the copy. Importance is suggested by where the gradient is anchored, not by flat tints alone.
+        </p>
+      </div>
+      <div class="block block--secondary">
+        <p style="margin: 0 0 1rem; color: var(--text-muted); font-size: 0.95rem;">
+          Reusable control: same markup for default and ghost variants.
+        </p>
+        <div class="chips" role="group" aria-label="Sample actions">
+          <button type="button" class="lumin">Run</button>
+          <button type="button" class="lumin">Format</button>
+          <button type="button" class="lumin lumin--ghost">Discard</button>
+          <button type="button" class="lumin">Save</button>
+        </div>
+      </div>
+    </main>
+  </div>
+  <script>
+    const stitchGrid = document.getElementById("stitch-grid");
+    const stitchGridLit = document.getElementById("stitch-grid-lit");
+    const prefersReduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!prefersReduce) {
+      let glowState = null;
+      let raf = 0;
+      const clearGlow = () => {
+        stitchGridLit.style.maskImage = "linear-gradient(transparent, transparent)";
+        stitchGridLit.style.webkitMaskImage = "linear-gradient(transparent, transparent)";
+        stitchGridLit.style.opacity = "0";
+      };
+      const paintGlow = () => {
+        if (!glowState || glowState.alpha <= 0.01) {
+          clearGlow();
+          return;
+        }
+        const alpha = Math.min(glowState.alpha, 1);
+        const radius = getComputedStyle(document.documentElement).getPropertyValue("--stitch-glow-radius").trim();
+        const mask = `radial-gradient(circle ${radius} at ${glowState.x}px ${glowState.y}px, rgba(0,0,0,${alpha}) 0%, rgba(0,0,0,${alpha * 0.8}) 25%, rgba(0,0,0,${alpha * 0.4}) 55%, transparent 100%)`;
+        stitchGridLit.style.opacity = "1";
+        stitchGridLit.style.maskImage = mask;
+        stitchGridLit.style.webkitMaskImage = mask;
+      };
+      const fadeGlow = () => {
+        if (!glowState) {
+          raf = 0;
+          return;
+        }
+        const fadeMs = Number(getComputedStyle(document.documentElement).getPropertyValue("--stitch-glow-fade-ms").trim());
+        const elapsed = performance.now() - glowState.lastMoveTime;
+        glowState.alpha = 1 - Math.min(elapsed / fadeMs, 1);
+        paintGlow();
+        if (glowState.alpha > 0.01) {
+          raf = requestAnimationFrame(fadeGlow);
+          return;
+        }
+        glowState = null;
+        raf = 0;
+        clearGlow();
+      };
+      const queueFade = () => {
+        if (!raf) {
+          raf = requestAnimationFrame(fadeGlow);
+        }
+      };
+      const onMove = (clientX, clientY) => {
+        const rect = stitchGrid.getBoundingClientRect();
+        if (clientX < rect.left || clientX > rect.right || clientY < rect.top || clientY > rect.bottom) {
+          return;
+        }
+        glowState = {
+          x: clientX - rect.left,
+          y: clientY - rect.top,
+          alpha: 1,
+          lastMoveTime: performance.now(),
+        };
+        queueFade();
+      };
+      window.addEventListener("mousemove", (event) => {
+        onMove(event.clientX, event.clientY);
+      });
+    }
+  </script>
+</body>
+</html>
