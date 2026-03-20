@@ -1,16 +1,31 @@
 # stitch-bg-effect
 
-A tiny static page that reproduces the **Stitch** home background: a subtle dot grid with a soft cursor “flashlight” that fades out—same constants and mask behavior as in Stitch’s shipped UI.
+**Live demo:** [stitch-bg-effect.vercel.app](https://stitch-bg-effect.vercel.app/)
 
-## Demo
+Single-file static page that mirrors Google **Stitch**’s homepage treatment: a fine dot grid on a dark shell, with a cursor-driven “flashlight” that brightens dots under the pointer and eases back when you move away. Constants (step, colors, mask radius, fade duration) match the shipped UI behavior, not a generic recreation.
+
+## Try it
+
+Open the [live site](https://stitch-bg-effect.vercel.app/) and move the mouse over the background. To run locally, open `index.html` in a browser—no build step.
+
+## Copy on the page (demo text)
 
 *The surface is all depth—*  
 *no frame, only a field of faint stars.*  
 *Light pools where you look, then forgets you—*  
 *the grid goes on, unreadable, until you return.*
 
-Open `index.html` and move the pointer: that’s the effect the copy sits on.
+## Stack snapshot
 
-**Stack:** Google Sans Text, `#191a1f` canvas, `#666` / `#fff` dots, `10px` pitch, `120px` glow radius, `800ms` fade.
+| Piece | Value |
+| --- | --- |
+| Typeface | Google Sans Text |
+| Canvas | `#191a1f` |
+| Dots (base / lit) | `#666` → `#fff` |
+| Grid step | `10px` |
+| Glow radius | `120px` |
+| Fade-out | `800ms` |
 
-**Not included:** Stitch’s separate WebGL layers (Unicorn Studio); this is the CSS + DOM dot layer only.
+## Scope
+
+This repo implements the **CSS/DOM dot layer** only. Stitch also ships separate **WebGL** layers (e.g. Unicorn Studio); those are not reproduced here.
